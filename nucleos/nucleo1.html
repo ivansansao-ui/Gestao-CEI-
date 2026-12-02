@@ -56,15 +56,31 @@
       margin: 30px auto;
     }
 
-    /* GRID CONTÍNUA - CORRIGE O ALINHAMENTO DE TODOS OS CARDS */
-    .grid-cards {
+    /* LAYOUT PRINCIPAL */
+    .layout-principal {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      /* Coluna esquerda mais larga para o texto não espremer, direita dividida em 2 */
+      grid-template-columns: minmax(340px, 1fr) 2fr;
       gap: 24px;
-      align-items: stretch;
+      align-items: start; /* Impede que a coluna esquerda estique até o fim */
     }
 
-    /* CARD BASE */
+    /* COLUNA DE CONTATOS */
+    .coluna-contatos {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ÁREA DE RELATÓRIOS */
+    .area-relatorios {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* CARD BASE - ALTURA PADRONIZADA PARA TODOS */
     .quadro-item {
       background-color: #ffffff;
       border-radius: 8px;
@@ -73,6 +89,7 @@
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
+      height: 260px; /* <-- ISSO GARANTE QUE TODOS FIQUEM DO MESMO TAMANHO */
     }
 
     /* CARDS DE CONTATO (VERDE) */
@@ -86,7 +103,7 @@
       border-left: 5px solid #00c0ef;
     }
 
-    /* TÍTULOS DOS CARDS - TAMANHO 16px */
+    /* TÍTULOS DOS CARDS */
     .titulo-texto {
       color: #1f2d3d;
       font-size: 16px;
@@ -102,19 +119,22 @@
       color: #0b5e7e;
     }
 
-    /* INFORMAÇÕES DO SERVIDOR (COM LINHAS DIVISÓRIAS IGUAIS À IMAGEM) */
+    /* INFORMAÇÕES DO SERVIDOR */
     .info-servidor {
       display: flex;
       flex-direction: column;
+      flex: 1;
+      justify-content: flex-start;
     }
 
     .info-servidor .linha {
       display: flex;
       justify-content: flex-start;
-      padding: 12px 0;
+      padding: 10px 0;
       border-bottom: 1px dashed #eaedf1;
       font-size: 16px;
       line-height: 1.5;
+      word-break: break-word;
     }
 
     .info-servidor .linha:last-child {
@@ -136,53 +156,23 @@
       font-size: 16px;
     }
 
-    /* CLASSE PARA NOME EM PRETO */
     .nome-preto {
       color: #000000 !important;
       font-weight: 500;
     }
 
-    /* TEXTO DE DESTAQUE PARA CAMPOS VAGOS */
-    .vago {
-      color: #dc3545;
-      font-style: italic;
-    }
-
-    /* CORPO DO TEXTO DOS CARDS AZUIS - TAMANHO 16px */
+    /* CORPO DO TEXTO DOS CARDS AZUIS */
     .quadro-relatorio p {
       color: #556a7d;
       margin: 0 0 24px 0;
       line-height: 1.5;
       font-size: 16px;
       font-weight: 400;
-      flex-grow: 1;
+      flex-grow: 1; /* Empurra o botão para o rodapé do card */
+      overflow: hidden;
     }
 
-    /* ESTILO PARA O LINK DENTRO DO PARÁGRAFO - SOMENTE A PALAVRA "link" É CLICÁVEL */
-    .link-memorando {
-      color: #0b5e7e;
-      text-decoration: underline;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .link-memorando:hover {
-      color: #00c0ef;
-    }
-
-    /* ESTILO PARA O LINK DO CARD 6 */
-    .link-sei {
-      color: #0b5e7e;
-      text-decoration: underline;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .link-sei:hover {
-      color: #00c0ef;
-    }
-
-    /* BOTÃO EXATAMENTE IGUAL À IMAGEM 2 - SEM O SÍMBOLO > */
+    /* BOTÃO DOS CARDS DE RELATÓRIO */
     .relatorio-link {
       display: inline-block;
       padding: 10px 20px;
@@ -243,14 +233,8 @@
     }
 
     @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .modal-header {
@@ -263,13 +247,6 @@
       border-radius: 16px 16px 0 0;
       font-weight: 600;
       font-size: 1.05rem;
-    }
-
-    .modal-header span {
-      font-size: 1.1rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .fechar-modal {
@@ -384,23 +361,19 @@
 
     /* RESPONSIVIDADE */
     @media (max-width: 1100px) {
-      .grid-cards {
-        grid-template-columns: repeat(2, 1fr);
+      .layout-principal {
+        grid-template-columns: 1fr;
       }
     }
 
     @media (max-width: 768px) {
-      .grid-cards {
+      .area-relatorios {
         grid-template-columns: 1fr;
       }
       .modal-conteudo {
         width: 95%;
         margin: 5% auto;
         height: 86vh;
-      }
-      .modal-header {
-        padding: 12px 16px;
-        font-size: 0.9rem;
       }
       .modal-botoes {
         flex-direction: column;
@@ -413,7 +386,6 @@
   </style>
 
   <script>
-    // Variáveis para controlar múltiplos PDFs
     let listaPdfs = [];
     let indiceAtual = 0;
     let pendingRedirectUrl = null;
@@ -445,7 +417,6 @@
       window.open("https://sei.joinville.sc.gov.br/sei/controlador.php?acao=documento_visualizar&acao_origem=protocolo_pesquisar&id_documento=10000032199505&infra_sistema=100000100&infra_unidade_atual=110002534&infra_hash=91dbf7d061dccb53759c4a7a4760ca78b24acf2beb471e68ee1819572a17fe6e", "_blank");
     }
 
-    // Converte link do Google Drive para embed direto (visualizador)
     function getGoogleDriveEmbedUrl(driveUrl) {
       let fileId = null;
       const match = driveUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
@@ -457,7 +428,6 @@
       return `https://drive.google.com/file/d/${fileId}/preview`;
     }
 
-    // Exibe modal com múltiplos PDFs
     function exibirModalMultiplosPDFs(arrayDriveUrls, destinoUrl) {
       if (!arrayDriveUrls || arrayDriveUrls.length === 0) return;
       
@@ -498,12 +468,8 @@
         }
       };
       
-      if (btnAnterior) {
-        btnAnterior.onclick = () => window.navegarPDF(-1);
-      }
-      if (btnProximo) {
-        btnProximo.onclick = () => window.navegarPDF(1);
-      }
+      if (btnAnterior) btnAnterior.onclick = () => window.navegarPDF(-1);
+      if (btnProximo) btnProximo.onclick = () => window.navegarPDF(1);
       
       atualizarNavegacao();
       modal.style.display = "block";
@@ -514,9 +480,7 @@
       const iframePdf = document.getElementById('iframePdfViewer');
       const tituloModal = document.getElementById('tituloModal');
       
-      if (tituloModal) {
-        tituloModal.innerHTML = '📄 Visualização de Documento';
-      }
+      if (tituloModal) tituloModal.innerHTML = '📄 Visualização de Documento';
       
       if (redirect && pendingRedirectUrl) {
         window.open(pendingRedirectUrl, "_blank");
@@ -528,37 +492,25 @@
       indiceAtual = 0;
     }
 
-    // Função para o card "Programa de Reabilitação Profissional"
     function abrirModalReabilitacao(event, drivePdfUrl, relatorioUrl) {
       event.preventDefault();
       exibirModalMultiplosPDFs([drivePdfUrl], relatorioUrl);
     }
 
-    // Função para o card "Evento Científico da Saúde de Joinville"
     function abrirModalEvento(event, drivePdfUrl, destinoUrl) {
       event.preventDefault();
-      // Exibe o PDF no modal e guarda a URL de destino para o botão "Continuar"
       exibirModalMultiplosPDFs([drivePdfUrl], destinoUrl);
     }
 
-    // Função para o card "Solicitação de pontos" - com dois PDFs
     function abrirModalSolicitacao(event, pdfUrl1, pdfUrl2, destinoUrl) {
       event.preventDefault();
-      const pdfs = [pdfUrl1, pdfUrl2];
-      exibirModalMultiplosPDFs(pdfs, destinoUrl);
+      exibirModalMultiplosPDFs([pdfUrl1, pdfUrl2], destinoUrl);
     }
 
-    // Função para o card "Cadastro de Futuros Gestores da SES."
     function abrirModalGestores(event, drivePdfUrl, destinoUrl) {
       event.preventDefault();
-      
-      // Armazena a URL de destino (formulário)
       pendingRedirectUrl = destinoUrl;
-      
-      // Converte o link do Drive para embed
       const embedUrl = getGoogleDriveEmbedUrl(drivePdfUrl);
-      
-      // Configura o modal para exibir o PDF
       const modal = document.getElementById('modalPdfVisualizacao');
       const iframePdf = document.getElementById('iframePdfViewer');
       const tituloModal = document.getElementById('tituloModal');
@@ -566,17 +518,11 @@
       const btnAnterior = document.getElementById('btnAnteriorPdf');
       const btnProximo = document.getElementById('btnProximoPdf');
       
-      // Define o título específico do memorando
-      if (tituloModal) {
-        tituloModal.innerHTML = '📄 Memorando SEI Nº 27723005/2025 - Banco de Talentos';
-      }
-      
-      // Esconde os botões de navegação (apenas 1 PDF)
+      if (tituloModal) tituloModal.innerHTML = '📄 Memorando SEI Nº 27723005/2025 - Banco de Talentos';
       if (btnAnterior) btnAnterior.style.display = 'none';
       if (btnProximo) btnProximo.style.display = 'none';
       if (contadorTexto) contadorTexto.style.display = 'none';
       
-      // Carrega o PDF
       iframePdf.src = embedUrl;
       modal.style.display = "block";
     }
@@ -585,7 +531,7 @@
 
 <body>
 
-  <!-- MODAL DE VISUALIZAÇÃO DO PDF (suporta múltiplos documentos) -->
+  <!-- MODAL DE VISUALIZAÇÃO DO PDF -->
   <div id="modalPdfVisualizacao" class="modal-pdf">
     <div class="modal-conteudo">
       <div class="modal-header">
@@ -617,153 +563,137 @@
 
   <main>
     <div class="layout-container">
-      <div class="grid-cards">
+      <div class="layout-principal">
 
-        <!-- Card 1: Técnico de nível superior. -->
-        <div class="quadro-item quadro-contato">
-          <div class="titulo-texto">👤 1. Técnico de nível superior,</div>
-          <div class="info-servidor">
-            <div class="linha"><span class="info-label">Nome:</span> <span class="info-value nome-preto">Diego José Brand,</span></div>
-            <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
-            <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+        <!-- COLUNA ESQUERDA: 5 CARDS DE CONTATO EMPILHADOS -->
+        <div class="coluna-contatos">
+
+          <div class="quadro-item quadro-contato">
+            <div class="titulo-texto">👤 1. Técnico de nível superior,</div>
+            <div class="info-servidor">
+              <div class="linha"><span class="info-label">Nome:</span> <span class="info-value nome-preto">Diego José Brand,</span></div>
+              <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
+              <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+            </div>
           </div>
-        </div>
 
-        <!-- Card 2: Painel de Indicadores Pesquisa. -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">📊 Painel de Indicadores Pesquisa,</div>
-          <p>Acesse o painel de indicadores de Pesquisa sobre atividades realizadas na APS para atividades de Educação da Agenda Única de 2025.</p>
-          <a href="https://lookerstudio.google.com/reporting/5ed3e56f-5277-466b-8ad2-f654b261b2da/page/jyNpF" target="_blank" class="relatorio-link">Acessar Relatório</a>
-        </div>
-
-        <!-- Card 3: Calendário da Saúde -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">Calendário da Saúde.</div>
-          <p>Acesse o calendário completo com as datas e eventos da saúde.</p>
-          <a href="https://drive.google.com/file/d/1tY-vol-PZ11-kREl-XYsnY_xChwoHGoA/view?usp=drive_link" 
-             target="_blank" 
-             class="relatorio-link">
-            Acessar Relatório
-          </a>
-        </div>
-
-        <!-- Card 4: Técnico de enfermagem. -->
-        <div class="quadro-item quadro-contato">
-          <div class="titulo-texto">👥 2. Técnico de enfermagem,</div>
-          <div class="info-servidor">
-            <div class="linha"><span class="info-label">Nome:</span> <span class="info-value">Juliana Marcelly Silveira,</span></div>
-            <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
-            <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+          <div class="quadro-item quadro-contato">
+            <div class="titulo-texto">👥 2. Técnico de enfermagem,</div>
+            <div class="info-servidor">
+              <div class="linha"><span class="info-label">Nome:</span> <span class="info-value">Juliana Marcelly Silveira,</span></div>
+              <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
+              <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+            </div>
           </div>
-        </div>
 
-        <!-- Card 5: Banco de Talentos. -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">💼 Banco de Talentos</div>
-          <p>Verificar os inscritos no banco de talentos.</p>
-          <a href="https://script.google.com/macros/s/AKfycbwZv0t2qEGXle4BwHjJGcur-PQstGqgd7W94aqrmuCXeiHXnjD-V8YPBby_caFbu4Pfrg/exec" target="_blank" class="relatorio-link">Acessar Relatório</a>
-        </div>
-
-        <!-- Card 6: Cadastro de Futuros Gestores da SES. - COM PDF ANTES DO FORMULÁRIO -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">📋 Cadastro de Futuros Gestores da SES.</div>
-          <p>Visualize as vagas disponíveis e processos seletivos em andamento. Para consulta ver no Memorando SEI Nº 27723005/2025.</p>
-          <a href="#" onclick="abrirModalGestores(event, 'https://drive.google.com/file/d/14e5hUpu5tguLzh7H7hKiI9EH_Lcr-gtE/view?usp=sharing', 'https://docs.google.com/forms/d/e/1FAIpQLSekxU2r3z0trIlpla41aO18rc4EpV6vxz6zMT7U6gIgBIfUqg/viewform?pli=1')" class="relatorio-link">Acessar o Formulário</a>
-        </div>
-
-        <!-- Card 7: Agente administrativo. -->
-        <div class="quadro-item quadro-contato">
-          <div class="titulo-texto">📌 3. Agente administrativo,</div>
-          <div class="info-servidor">
-            <div class="linha"><span class="info-label">Nome:</span> <span class="info-value">Dalíria Setti,</span></div>
-            <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
-            <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+          <div class="quadro-item quadro-contato">
+            <div class="titulo-texto">📌 3. Agente administrativo,</div>
+            <div class="info-servidor">
+              <div class="linha"><span class="info-label">Nome:</span> <span class="info-value">Dalíria Setti,</span></div>
+              <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
+              <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+            </div>
           </div>
-        </div>
 
-        <!-- Card 8: Solicitação de pontos - ATUALIZADO PARA EXIBIR O PDF ANTES DO FORMULÁRIO -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">🎯 Solicitação de pontos</div>
-          <p>Link para pedido de solicitação de pontos. Visualize os indicadores de solicitação de ajuste de pontos.</p>
-          <a href="#" onclick="abrirModalGestores(event, 'https://drive.google.com/file/d/1DuALUE7ort7JEoQXJpDwlEBgOanQDYSs/view?usp=sharing', 'https://sei.joinville.sc.gov.br/sip/login.php?sigla_orgao_sistema=PMJ&sigla_sistema=SEI')" class="relatorio-link">Acessar Formulário</a>
-        </div>
-
-        <!-- Card 9: 📊 Banco de dados de solicitação de pontos" -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">📊 Banco de dados de solicitação de pontos</div>
-          <p>Visualize os indicadores para solicitação de ajuste em pontos.</p>
-          <a href="#" onclick="abrirModalSolicitacao(event, 'https://drive.google.com/file/d/17JBh03-DTR1ENj7xnibpfoYjARFnExvg/view?usp=sharing', 'https://drive.google.com/file/d/10KxbAGX-4aZve4j0Ja1mm3kFp_CRIn2X/view?usp=sharing', 'https://script.google.com/a/macros/joinville.sc.gov.br/s/AKfycbzKFqfon057C4wMV5lL83jPAVtiq7MqNuRa4Uq2pyLsjZEIbxCWQTOkQy76wCiUGSBw/exec')" class="relatorio-link">Acessar Relatório</a>
-        </div>
-
-        <!-- Card 10: NOVO - 4. Psicóloga -->
-        <div class="quadro-item quadro-contato">
-          <div class="titulo-texto">🧠 4. Psicóloga</div>
-          <div class="info-servidor">
-            <div class="linha"><span class="info-label">Nome:</span> <span class="info-value nome-preto">Fernanda de Souza Cagneti</span></div>
-            <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
-            <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+          <div class="quadro-item quadro-contato">
+            <div class="titulo-texto">🧠 4. Psicóloga</div>
+            <div class="info-servidor">
+              <div class="linha"><span class="info-label">Nome:</span> <span class="info-value nome-preto">Fernanda de Souza Cagneti</span></div>
+              <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
+              <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+            </div>
           </div>
-        </div>
 
-        <!-- Card 11: 5. Estagiário de nível Superior. (renumerado) -->
-        <div class="quadro-item quadro-contato">
-          <div class="titulo-texto">🎓 5. Estagiário de nível Superior,</div>
-          <div class="info-servidor">
-            <div class="linha"><span class="info-label">Nome:</span> <span class="info-value">Josélia Beserra Serafim,</span></div>
-            <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
-            <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+          <div class="quadro-item quadro-contato">
+            <div class="titulo-texto">🎓 5. Estagiário de nível Superior,</div>
+            <div class="info-servidor">
+              <div class="linha"><span class="info-label">Nome:</span> <span class="info-value">Josélia Beserra Serafim,</span></div>
+              <div class="linha"><span class="info-label">Ramal:</span> <span class="info-value">6664,</span></div>
+              <div class="linha"><span class="info-label">E-mail:</span> <span class="info-value">ses.uqd.ngt@joinville.sc.gov.br.</span></div>
+            </div>
           </div>
-        </div>
-        
-        <!-- Card 12: Programa de Reabilitação Profissional - COM JANELA DE PDF -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">🎯 Programa de Reabilitação Profissional</div>
-          <p>Iniciativa dedicada à reintegração de trabalhadores ao ambiente profissional, por meio de orientação, readaptação e desenvolvimento de novas competências. Para consulta ver no Memorando SEI Nº 29578481/2026.</p>
-          <a href="https://script.google.com/a/macros/joinville.sc.gov.br/s/AKfycbyFH22AJFEKKyshWkQnng33y58Q0Fr0gFCxi20dh-8lDcEcAcDVqliWVbLH0ts0-8XW/exec" 
-             onclick="abrirModalReabilitacao(event, 'https://drive.google.com/file/d/1O-3L1eMgLhDsbFgqXTtVsAlHenSh2bR-/view?usp=sharing', 'https://script.google.com/a/macros/joinville.sc.gov.br/s/AKfycbyFH22AJFEKKyshWkQnng33y58Q0Fr0gFCxi20dh-8lDcEcAcDVqliWVbLH0ts0-8XW/exec')" 
-             class="relatorio-link">Acessar Relatório</a>
+
         </div>
 
-        <!-- Card 13: Prêmio de Práticas Inovadoras. -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">🎯 Prêmio de Práticas Inovadoras da Saúde</div>
-          <p>Transformando boas ideias em saúde de excelência: a premiação dos projetos locais que fazem a diferença no cuidado com a nossa gente.</p>
-          <a href="#" onclick="return emDesenvolvimento(event)" class="relatorio-link em-desenvolvimento">Em desenvolvimento 🚧</a>
-        </div>
+        <!-- COLUNA DIREITA: RELATÓRIOS EM 2 COLUNAS -->
+        <div class="area-relatorios">
 
-        <!-- NOVO CARD 14: Programa mais Médicos. -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">📊 Programa mais Médicos.</div>
-          <p>Visualize os indicadores do Programa mais médicos.</p>
-          <a href="https://datastudio.google.com/reporting/aef959ef-4325-4ac0-a68c-30a2787f310b"class="relatorio-link">Acessar Relatório</a>
-        </div>
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">📊 Painel de Indicadores Pesquisa,</div>
+            <p>Acesse o painel de indicadores de Pesquisa sobre atividades realizadas na APS para atividades de Educação da Agenda Única de 2025.</p>
+            <a href="https://lookerstudio.google.com/reporting/5ed3e56f-5277-466b-8ad2-f654b261b2da/page/jyNpF" target="_blank" class="relatorio-link">Acessar Relatório</a>
+          </div>
 
-       <!-- NOVO CARD 15: Evento Científico da Saúde de Joinville -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">🎯 Evento Científico da Saúde de Joinville</div>
-          <p>Conectando ciência, inovação e prática profissional para transformar a saúde de Joinville.</p>
-          <!-- CORREÇÃO: O terceiro parâmetro agora é o link do formulário, e não '#' -->
-          <a href="#" 
-             onclick="abrirModalEvento(event, 'https://drive.google.com/file/d/1CTxlWWIunyvslvl8mQpu3AbwJCibHcBZ/view?usp=sharing', 'https://docs.google.com/forms/d/e/1FAIpQLSdTce_1kc3JntTZFHPaNnCpxI7bLjDBZyp8IawdzYo4S2NhSg/closedform')" 
-             class="relatorio-link">Continuar para o Formulário</a>
-        </div>
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">Calendário da Saúde.</div>
+            <p>Acesse o calendário completo com as datas e eventos da saúde.</p>
+            <a href="https://drive.google.com/file/d/1tY-vol-PZ11-kREl-XYsnY_xChwoHGoA/view?usp=drive_link" target="_blank" class="relatorio-link">Acessar Relatório</a>
+          </div>
 
-        <!-- NOVO CARD 16: Acolhimento -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">💡 Acolhimento</div>
-          <p>Cuidar de quem cuida é plantar saúde, colher excelência e fortalecer o serviço público.</p>
-          <a href="https://datastudio.google.com/reporting/812c4884-57d9-4634-bc63-8dc8bcb26884/page/p_mxpojerl4d" target="_blank" class="relatorio-link">Acessar Relatório</a>
-        </div>
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">💼 Banco de Talentos</div>
+            <p>Verificar os inscritos no banco de talentos.</p>
+            <a href="https://script.google.com/macros/s/AKfycbwZv0t2qEGXle4BwHjJGcur-PQstGqgd7W94aqrmuCXeiHXnjD-V8YPBby_caFbu4Pfrg/exec" target="_blank" class="relatorio-link">Acessar Relatório</a>
+          </div>
 
-        <!-- NOVO CARD 17: Editais Abertos -->
-        <div class="quadro-item quadro-relatorio">
-          <div class="titulo-texto">📢 Editais Abertos</div>
-          <p>Acesse a pasta com os editais e documentos oficiais vigentes.</p>
-          <a href="https://drive.google.com/drive/folders/1wXTT2aiLJKBVQoAki89FwFJu3r9tZeoY" 
-             target="_blank" 
-             class="relatorio-link">
-            Acessar Editais
-          </a>
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">📋 Cadastro de Futuros Gestores da SES.</div>
+            <p>Visualize as vagas disponíveis e processos seletivos em andamento. Para consulta ver no Memorando SEI Nº 27723005/2025.</p>
+            <a href="#" onclick="abrirModalGestores(event, 'https://drive.google.com/file/d/14e5hUpu5tguLzh7H7hKiI9EH_Lcr-gtE/view?usp=sharing', 'https://docs.google.com/forms/d/e/1FAIpQLSekxU2r3z0trIlpla41aO18rc4EpV6vxz6zMT7U6gIgBIfUqg/viewform?pli=1')" class="relatorio-link">Acessar o Formulário</a>
+          </div>
+
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">🎯 Solicitação de pontos</div>
+            <p>Link para pedido de solicitação de pontos. Visualize os indicadores de solicitação de ajuste de pontos.</p>
+            <a href="#" onclick="abrirModalGestores(event, 'https://drive.google.com/file/d/1DuALUE7ort7JEoQXJpDwlEBgOanQDYSs/view?usp=sharing', 'https://sei.joinville.sc.gov.br/sip/login.php?sigla_orgao_sistema=PMJ&sigla_sistema=SEI')" class="relatorio-link">Acessar Formulário</a>
+          </div>
+
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">📊 Banco de dados de solicitação de pontos</div>
+            <p>Visualize os indicadores para solicitação de ajuste em pontos.</p>
+            <a href="#" onclick="abrirModalSolicitacao(event, 'https://drive.google.com/file/d/17JBh03-DTR1ENj7xnibpfoYjARFnExvg/view?usp=sharing', 'https://drive.google.com/file/d/10KxbAGX-4aZve4j0Ja1mm3kFp_CRIn2X/view?usp=sharing', 'https://script.google.com/a/macros/joinville.sc.gov.br/s/AKfycbzKFqfon057C4wMV5lL83jPAVtiq7MqNuRa4Uq2pyLsjZEIbxCWQTOkQy76wCiUGSBw/exec')" class="relatorio-link">Acessar Relatório</a>
+          </div>
+
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">🎯 Programa de Reabilitação Profissional</div>
+            <p>Iniciativa dedicada à reintegração de trabalhadores ao ambiente profissional, por meio de orientação, readaptação e desenvolvimento de novas competências. Para consulta ver no Memorando SEI Nº 29578481/2026.</p>
+            <a href="https://script.google.com/a/macros/joinville.sc.gov.br/s/AKfycbyFH22AJFEKKyshWkQnng33y58Q0Fr0gFCxi20dh-8lDcEcAcDVqliWVbLH0ts0-8XW/exec" 
+               onclick="abrirModalReabilitacao(event, 'https://drive.google.com/file/d/1O-3L1eMgLhDsbFgqXTtVsAlHenSh2bR-/view?usp=sharing', 'https://script.google.com/a/macros/joinville.sc.gov.br/s/AKfycbyFH22AJFEKKyshWkQnng33y58Q0Fr0gFCxi20dh-8lDcEcAcDVqliWVbLH0ts0-8XW/exec')" 
+               class="relatorio-link">Acessar Relatório</a>
+          </div>
+
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">🎯 Prêmio de Práticas Inovadoras da Saúde</div>
+            <p>Transformando boas ideias em saúde de excelência: a premiação dos projetos locais que fazem a diferença no cuidado com a nossa gente.</p>
+            <a href="#" onclick="return emDesenvolvimento(event)" class="relatorio-link em-desenvolvimento">Em desenvolvimento 🚧</a>
+          </div>
+
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">📊 Programa mais Médicos.</div>
+            <p>Visualize os indicadores do Programa mais médicos.</p>
+            <a href="https://datastudio.google.com/reporting/aef959ef-4325-4ac0-a68c-30a2787f310b" class="relatorio-link">Acessar Relatório</a>
+          </div>
+
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">🎯 Evento Científico da Saúde de Joinville</div>
+            <p>Conectando ciência, inovação e prática profissional para transformar a saúde de Joinville.</p>
+            <a href="#" 
+               onclick="abrirModalEvento(event, 'https://drive.google.com/file/d/1CTxlWWIunyvslvl8mQpu3AbwJCibHcBZ/view?usp=sharing', 'https://docs.google.com/forms/d/e/1FAIpQLSdTce_1kc3JntTZFHPaNnCpxI7bLjDBZyp8IawdzYo4S2NhSg/closedform')" 
+               class="relatorio-link">Continuar para o Formulário</a>
+          </div>
+
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">💡 Acolhimento</div>
+            <p>Cuidar de quem cuida é plantar saúde, colher excelência e fortalecer o serviço público.</p>
+            <a href="https://datastudio.google.com/reporting/812c4884-57d9-4634-bc63-8dc8bcb26884/page/p_mxpojerl4d" target="_blank" class="relatorio-link">Acessar Relatório</a>
+          </div>
+
+          <div class="quadro-item quadro-relatorio">
+            <div class="titulo-texto">📢 Editais Abertos</div>
+            <p>Acesse a pasta com os editais e documentos oficiais vigentes.</p>
+            <a href="https://drive.google.com/drive/folders/1wXTT2aiLJKBVQoAki89FwFJu3r9tZeoY" target="_blank" class="relatorio-link">Acessar Editais</a>
+          </div>
+
         </div>
 
       </div>
